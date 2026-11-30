@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>АНУ-ын Дээд Боловсролын Салбар дахь AI: Бодлого, Төсөв, Стратеги</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for interactive budget visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#211828',
+                        plum: '#49273F',
+                        dusk: '#706F8B',
+                        slateBlue: '#8097B7',
+                        iceMist: '#E1FDFE',
+                        crimson: '#77080E',
+                        oxblood: '#570210'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #E1FDFE;
+            color: #211828;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Subtle winter mist & crimson twilight mesh glow */
+        .ambient-canvas {
+            background-image:
+                radial-gradient(at 10% 8%, rgba(128, 151, 183, 0.28) 0px, transparent 50%),
+                radial-gradient(at 92% 14%, rgba(119, 8, 14, 0.10) 0px, transparent 48%),
+                radial-gradient(at 50% 96%, rgba(112, 111, 139, 0.22) 0px, transparent 55%);
+        }
+
+        /* Smooth bento card hover elevation */
+        .bento-card {
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+        }
+        .bento-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 35px -12px rgba(33, 24, 40, 0.20);
+        }
+
+        /* Smooth panel entrance */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-panel {
+            animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #E1FDFE; }
+        ::-webkit-scrollbar-thumb { background: #706F8B; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #77080E; }
+    </style>
+</head>
+<body class="ambient-canvas min-h-screen flex flex-col antialiased selection:bg-crimson selection:text-iceMist">
+
+    <!-- Top Compact Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-[#F2FEFF]/90 backdrop-blur-md border-b border-slateBlue/35">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Brand / Home Hub Trigger (Fixed alignment, no awkward line wrapping) -->
+            <button onclick="showLandingHub()" class="flex items-center gap-3 text-left group cursor-pointer focus:outline-none shrink-0">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-obsidian via-plum to-crimson flex items-center justify-center text-iceMist font-extrabold text-sm shadow-md shadow-obsidian/25 group-hover:scale-105 transition-transform shrink-0">
+                    AI
+                </div>
+                <div class="min-w-0">
+                    <div class="font-extrabold text-sm sm:text-base tracking-tight text-obsidian flex items-center gap-2 whitespace-nowrap">
+                        <span>АНУ Дээд Боловсрол • AI</span>
+                        <span class="hidden sm:inline-flex items-center text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slateBlue/20 text-plum border border-slateBlue/40 whitespace-nowrap">
+                            Судалгааны Тойм
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-dusk hidden xl:block whitespace-nowrap">Бодлого, Төсөв, ASU Кейс, Оролцогч Талууд ба Эх Сурвалж</p>
+                </div>
+            </button>
+
+            <!-- Quick Topic Switcher Pills (visible on lg+ screens to prevent crowding) -->
+            <nav aria-label="Сэдвүүд" class="hidden lg:flex items-center gap-1 bg-slateBlue/20 p-1 rounded-2xl border border-slateBlue/35">
+                <button onclick="showLandingHub()" id="nav-home" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap">
+                    Нүүр
+                </button>
+                <button onclick="openTopicView(0)" id="nav-topic-0" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap">
+                    Бодлого ба Стратеги
+                </button>
+                <button onclick="openTopicView(1)" id="nav-topic-1" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap">
+                    Төсөв ба Санхүүжилт
+                </button>
+                <button onclick="openTopicView(2)" id="nav-topic-2" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap">
+                    ASU Кейс судалгаа
+                </button>
+                <button onclick="openTopicView(3)" id="nav-topic-3" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap">
+                    Оролцогч талууд
+                </button>
+                <button onclick="openTopicView(4)" id="nav-topic-4" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap">
+                    Эх сурвалжийн сан
+                </button>
+            </nav>
+
+            <!-- Right Action Button -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="openTopicView(0)" class="px-3.5 py-2 rounded-2xl bg-gradient-to-r from-oxblood to-crimson hover:opacity-95 text-iceMist text-xs sm:text-sm font-bold shadow-sm shadow-oxblood/25 flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap">
+                    <i data-lucide="compass" class="w-4 h-4 text-iceMist"></i>
+                    <span>Бодлого үзэх</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+        <!-- ===================================================================== -->
+        <!-- LANDING HUB (WINTER CRIMSON & TWILIGHT SLATE BENTO-GRID OVERVIEW)     -->
+        <!-- ===================================================================== -->
+        <section id="landingHub" class="space-y-6 sm:space-y-8 animate-panel">
+
+            <!-- Top Bento Row: Hero Banner + Key Metrics -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+
+                <!-- Hero Card (7 cols) -->
+                <div class="lg:col-span-7 rounded-3xl bg-gradient-to-br from-obsidian via-plum to-oxblood text-iceMist p-6 sm:p-8 lg:p-9 shadow-xl shadow-obsidian/25 border border-slateBlue/25 flex flex-col justify-between relative overflow-hidden">
+                    <!-- Decorative orbs -->
+                    <div class="pointer-events-none absolute -right-12 -top-12 w-48 h-48 rounded-full bg-crimson/35 blur-2xl"></div>
+                    <div class="pointer-events-none absolute -left-10 -bottom-14 w-56 h-56 rounded-full bg-slateBlue/20 blur-2xl"></div>
+
+                    <div class="relative z-10">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slateBlue/20 backdrop-blur-xs border border-slateBlue/35 text-iceMist text-xs font-semibold mb-4">
+                            <span class="w-2 h-2 rounded-full bg-crimson animate-pulse"></span>
+                            <span>АНУ-ын Дээд Боловсролын Салбарын AI Судалгаа</span>
+                        </div>
+
+                        <h1 class="text-2xl sm:text-4xl lg:text-[2.5rem] font-black tracking-tight leading-[1.15] text-iceMist mb-3">
+                            АНУ-ын Дээд Боловсролд AI Стратеги, Төсөв ба Хэрэглээ
+                        </h1>
+
+                        <p class="text-iceMist/85 text-sm sm:text-base leading-relaxed max-w-2xl">
+                            Нэг дор урт текст овоолохгүйгээр доорх <strong class="text-slateBlue">сэдэвт картуудаас</strong> сонирхсон хэсгээ дарж орж дэлгэрэнгүй мэдээлэл, график болон эх сурвалжийн линкүүдийг судлаарай.
+                        </p>
+                    </div>
+
+                    <div class="relative z-10 mt-6 pt-5 border-t border-iceMist/15 flex flex-wrap items-center gap-3">
+                        <button onclick="openTopicView(0)" class="px-4 py-2.5 rounded-2xl bg-iceMist text-obsidian hover:bg-slateBlue hover:text-obsidian font-bold text-xs sm:text-sm flex items-center gap-2 shadow-sm transition-all cursor-pointer">
+                            <span>Бодлого ба Стратеги нээх</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="openTopicView(1)" class="px-4 py-2.5 rounded-2xl bg-crimson/85 hover:bg-crimson text-iceMist border border-iceMist/25 font-semibold text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4 text-iceMist"></i>
+                            <span>Төсвийн График</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Key Metrics Bento Column (5 cols) -->
+                <div class="lg:col-span-5 grid grid-cols-1 gap-4">
+                    <!-- Metric 1 -->
+                    <button onclick="openTopicView(1)" class="bento-card text-left rounded-3xl bg-[#F4FEFF] border border-slateBlue/40 hover:border-crimson p-5 flex items-center justify-between gap-4 shadow-sm cursor-pointer group">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-obsidian to-plum text-iceMist flex items-center justify-center shrink-0 shadow-md shadow-obsidian/20">
+                                <i data-lucide="wallet" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold uppercase tracking-wider text-crimson">Холбооны AI R&D Төсөв</div>
+                                <div class="text-2xl sm:text-3xl font-black text-obsidian mt-0.5">$3.1B</div>
+                                <div class="text-xs text-dusk mt-0.5">Жилийн иргэний AI судалгааны санхүүжилт</div>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-slateBlue group-hover:text-crimson group-hover:translate-x-1 transition-all shrink-0"></i>
+                    </button>
+
+                    <!-- Metric 2 -->
+                    <button onclick="openTopicView(1)" class="bento-card text-left rounded-3xl bg-[#F4FEFF] border border-slateBlue/40 hover:border-crimson p-5 flex items-center justify-between gap-4 shadow-sm cursor-pointer group">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-oxblood to-crimson text-iceMist flex items-center justify-center shrink-0 shadow-md shadow-crimson/20">
+                                <i data-lucide="award" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold uppercase tracking-wider text-crimson">NSF AI Institutes</div>
+                                <div class="text-2xl sm:text-3xl font-black text-obsidian mt-0.5">$500M</div>
+                                <div class="text-xs text-dusk mt-0.5">25 үндэсний хүрээлэн • Боловсролд ~$80M</div>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-slateBlue group-hover:text-crimson group-hover:translate-x-1 transition-all shrink-0"></i>
+                    </button>
+
+                    <!-- Metric 3 -->
+                    <button onclick="openTopicView(2)" class="bento-card text-left rounded-3xl bg-[#F4FEFF] border border-slateBlue/40 hover:border-crimson p-5 flex items-center justify-between gap-4 shadow-sm cursor-pointer group">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-dusk to-slateBlue text-obsidian flex items-center justify-center shrink-0 shadow-md shadow-dusk/25">
+                                <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold uppercase tracking-wider text-crimson">Тэргүүлэх Кейс Сургууль</div>
+                                <div class="text-xl sm:text-2xl font-black text-obsidian mt-0.5">ASU + OpenAI</div>
+                                <div class="text-xs text-dusk mt-0.5">ChatGPT Enterprise нэвтрүүлсэн анхны сургууль</div>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-slateBlue group-hover:text-crimson group-hover:translate-x-1 transition-all shrink-0"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Section Label for Topic Bento Cards -->
+            <div class="flex items-center justify-between pt-2">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-obsidian">Үндсэн Сэдвүүд — Дарж Дэлгэрэнгүй Үзэх</h2>
+                    <p class="text-xs sm:text-sm text-dusk">Карт бүр дээр дарж тухайн сэдвийн хуудсыг нээнэ үү</p>
+                </div>
+                <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-plum bg-[#F4FEFF] px-3 py-1.5 rounded-full border border-slateBlue/40">
+                    <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5 text-crimson"></i>
+                    <span>Өмнөх / Дараагийнх шилжилттэй</span>
+                </span>
+            </div>
+
+            <!-- Interactive Topic Bento Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-5 sm:gap-6">
+
+                <!-- Card 1: Бодлого ба Стратеги (lg:col-span-2) -->
+                <button onclick="openTopicView(0)" class="bento-card lg:col-span-2 text-left rounded-3xl bg-[#F4FEFF] border border-slateBlue/40 hover:border-crimson p-6 flex flex-col justify-between shadow-sm cursor-pointer group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-11 h-11 rounded-2xl bg-slateBlue/25 text-obsidian border border-slateBlue/45 flex items-center justify-center group-hover:bg-obsidian group-hover:text-iceMist transition-colors">
+                                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            </span>
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-slateBlue/25 text-plum">Үндэсний бодлого</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-obsidian group-hover:text-crimson transition-colors mb-2">
+                            Бодлого ба Стратеги
+                        </h3>
+                        <p class="text-sm text-dusk leading-relaxed">
+                            Executive Orders 13859 &amp; 14110, их сургуулиудын AI Literacy хандлага болон Боловсролын яам ба NSF-ийн зохицуулалт.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slateBlue/30 flex items-center justify-between text-xs font-bold text-crimson">
+                        <span>Дэлгэрэнгүй нээх</span>
+                        <i data-lucide="arrow-up-right" class="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                    </div>
+                </button>
+
+                <!-- Card 2: Төсөв ба Санхүүжилт (lg:col-span-2) -->
+                <button onclick="openTopicView(1)" class="bento-card lg:col-span-2 text-left rounded-3xl bg-[#F4FEFF] border border-slateBlue/40 hover:border-crimson p-6 flex flex-col justify-between shadow-sm cursor-pointer group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-11 h-11 rounded-2xl bg-crimson/15 text-crimson border border-crimson/30 flex items-center justify-center group-hover:bg-crimson group-hover:text-iceMist transition-colors">
+                                <i data-lucide="pie-chart" class="w-5 h-5"></i>
+                            </span>
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-crimson/15 text-crimson">~$3.1B / жил</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-obsidian group-hover:text-crimson transition-colors mb-2">
+                            Төсөв ба Санхүүжилт
+                        </h3>
+                        <p class="text-sm text-dusk leading-relaxed">
+                            Холбооны AI R&amp;D төсөв (~$3.1B), NSF AI хүрээлэнгүүд ($500M) болон боловсролын AI санхүүжилтийн интерактив график.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slateBlue/30 flex items-center justify-between text-xs font-bold text-crimson">
+                        <span>График &amp; Задаргаа үзэх</span>
+                        <i data-lucide="arrow-up-right" class="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                    </div>
+                </button>
+
+                <!-- Card 3: ASU Кейс судалгаа (lg:col-span-2) -->
+                <button onclick="openTopicView(2)" class="bento-card lg:col-span-2 text-left rounded-3xl bg-[#F4FEFF] border border-slateBlue/40 hover:border-crimson p-6 flex flex-col justify-between shadow-sm cursor-pointer group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-11 h-11 rounded-2xl bg-plum/15 text-plum border border-plum/30 flex items-center justify-center group-hover:bg-plum group-hover:text-iceMist transition-colors">
+                                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                            </span>
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-plum/15 text-plum">ASU Кейс</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-obsidian group-hover:text-crimson transition-colors mb-2">
+                            ASU Кейс судалгаа
+                        </h3>
+                        <p class="text-sm text-dusk leading-relaxed">
+                            Arizona State University + OpenAI түншлэл, ChatGPT Enterprise нэвтрүүлэлт ба 200+ AI Innovation төслийн үе шат.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slateBlue/30 flex items-center justify-between text-xs font-bold text-crimson">
+                        <span>Кейс Timeline үзэх</span>
+                        <i data-lucide="arrow-up-right" class="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                    </div>
+                </button>
+
+                <!-- Card 4: Оролцогч талууд (lg:col-span-3) -->
+                <button onclick="openTopicView(3)" class="bento-card lg:col-span-3 text-left rounded-3xl bg-gradient-to-br from-slateBlue/25 via-[#F4FEFF] to-dusk/15 border border-slateBlue/50 hover:border-crimson p-6 flex flex-col justify-between shadow-sm cursor-pointer group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-11 h-11 rounded-2xl bg-obsidian text-iceMist flex items-center justify-center group-hover:bg-crimson transition-colors">
+                                <i data-lucide="network" class="w-5 h-5"></i>
+                            </span>
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-obsidian/10 text-obsidian">Экосистем</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-obsidian group-hover:text-crimson transition-colors mb-2">
+                            Оролцогч талууд
+                        </h3>
+                        <p class="text-sm text-dusk leading-relaxed">
+                            Засгийн газар (OSTP, Dept of Ed), Санхүүжилт (NSF), Их сургуулиуд (ASU) болон Технологийн компаниуд (OpenAI, Microsoft, Google, Khanmigo).
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slateBlue/35 flex items-center justify-between text-xs font-bold text-crimson">
+                        <span>Экосистемийг харах</span>
+                        <i data-lucide="arrow-up-right" class="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                    </div>
+                </button>
+
+                <!-- Card 5: Эх сурвалжийн сан (lg:col-span-3) -->
+                <button onclick="openTopicView(4)" class="bento-card lg:col-span-3 text-left rounded-3xl bg-gradient-to-br from-dusk/15 via-[#F4FEFF] to-slateBlue/25 border border-slateBlue/50 hover:border-crimson p-6 flex flex-col justify-between shadow-sm cursor-pointer group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-11 h-11 rounded-2xl bg-crimson text-iceMist flex items-center justify-center group-hover:bg-obsidian transition-colors">
+                                <i data-lucide="bookmark-check" class="w-5 h-5"></i>
+                            </span>
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-crimson/15 text-crimson">Албан ёсны линк</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-obsidian group-hover:text-crimson transition-colors mb-2">
+                            Эх сурвалжийн сан
+                        </h3>
+                        <p class="text-sm text-dusk leading-relaxed">
+                            WhiteHouse.gov, ai.gov, tech.ed.gov, nsf.gov, EDUCAUSE болон ai.asu.edu зэрэг албан ёсны баримт бичгийн шүүлтүүртэй холбоосууд.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slateBlue/35 flex items-center justify-between text-xs font-bold text-crimson">
+                        <span>Линкүүдийг шүүж үзэх</span>
+                        <i data-lucide="arrow-up-right" class="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                    </div>
+                </button>
+
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TOPIC DETAIL VIEW (CLICK-TO-OPEN WITH PREV/NEXT & HOME NAV)          -->
+        <!-- ===================================================================== -->
+        <section id="topicView" class="hidden animate-panel space-y-6">
+
+            <!-- Top Navigation Bar inside Topic View -->
+            <div class="bg-[#F4FEFF]/95 backdrop-blur-xs border border-slateBlue/40 rounded-3xl p-3 sm:p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                <button onclick="showLandingHub()" class="px-3.5 py-2 rounded-2xl bg-slateBlue/25 hover:bg-slateBlue/40 text-obsidian font-bold text-xs sm:text-sm flex items-center gap-2 transition-colors cursor-pointer">
+                    <i data-lucide="layout-grid" class="w-4 h-4 text-crimson"></i>
+                    <span>Нүүр хуудас</span>
+                </button>
+
+                <!-- Step indicator pills -->
+                <div class="flex items-center gap-1.5 overflow-x-auto py-0.5">
+                    <span id="topicStepBadge" class="text-xs font-extrabold px-3.5 py-1 rounded-full bg-obsidian text-iceMist border border-slateBlue/40">
+                        Бодлого ба Стратеги
+                    </span>
+                </div>
+
+                <!-- Prev & Next Topic Buttons -->
+                <div class="flex items-center gap-2">
+                    <button onclick="stepTopic(-1)" class="px-3.5 py-2 rounded-2xl bg-iceMist hover:bg-slateBlue/25 text-obsidian border border-slateBlue/40 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-all cursor-pointer">
+                        <i data-lucide="chevron-left" class="w-4 h-4 text-crimson"></i>
+                        <span id="prevTopicLabel">Өмнөх</span>
+                    </button>
+                    <button onclick="stepTopic(1)" class="px-3.5 py-2 rounded-2xl bg-gradient-to-r from-oxblood to-crimson hover:opacity-95 text-iceMist font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-xs transition-all cursor-pointer">
+                        <span id="nextTopicLabel">Дараагийнх</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-iceMist"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dynamic Topic Content Container -->
+            <div id="topicDetailContainer" class="bg-[#F4FEFF] border border-slateBlue/40 rounded-3xl p-6 sm:p-8 lg:p-10 shadow-sm">
+                <!-- Rendered dynamically by JS -->
+            </div>
+
+            <!-- Bottom Prev/Next Navigation Bar for convenience -->
+            <div class="flex items-center justify-between gap-4 pt-2">
+                <button onclick="stepTopic(-1)" class="px-4 py-2.5 rounded-2xl bg-[#F4FEFF] hover:bg-slateBlue/25 text-obsidian border border-slateBlue/40 font-bold text-xs sm:text-sm flex items-center gap-2 shadow-2xs transition-all cursor-pointer">
+                    <i data-lucide="arrow-left" class="w-4 h-4 text-crimson"></i>
+                    <span>&lt; Өмнөх сэдэв</span>
+                </button>
+
+                <button onclick="showLandingHub()" class="text-xs sm:text-sm font-bold text-crimson hover:text-obsidian underline underline-offset-4 cursor-pointer">
+                    Нүүр хуудас руу буцах
+                </button>
+
+                <button onclick="stepTopic(1)" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-obsidian via-plum to-crimson text-iceMist hover:opacity-95 font-bold text-xs sm:text-sm flex items-center gap-2 shadow-sm transition-all cursor-pointer">
+                    <span>Дараагийнх &gt;</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4 text-iceMist"></i>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slateBlue/35 bg-[#F2FEFF]/85 backdrop-blur-xs py-6 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-dusk">
+            <div class="font-semibold text-obsidian">
+                АНУ-ын Дээд Боловсролын Салбар дахь AI: Бодлого, Төсөв, Стратеги
+            </div>
+            <div>
+                Эх сурвалж: WhiteHouse.gov • AI.gov • Tech.ed.gov • NSF.gov • EDUCAUSE • AI.ASU.edu
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION DATA & INTERACTIVE CONTROLLER                             -->
+    <!-- ===================================================================== -->
+    <script>
+        // ---------------------------------------------------------------------
+        // POLICY & GOVERNANCE PILLARS DATA (NATIONAL STRATEGY, HIGHER ED, GOV)
+        // ---------------------------------------------------------------------
+        const policyPillars = [
+            {
+                id: 0,
+                badgeLabel: "Улсын стратеги (Ерөнхийлөгч ба Цагаан ордон)",
+                title: "АНУ Үндэсний AI Стратеги Зарласан Уу?",
+                statusPill: "Тийм — Үндэсний хэмжээний AI стратеги ба зарлигууд батлагдсан",
+                statusColor: "bg-slateBlue/25 text-obsidian border-slateBlue/50",
+                summary: "АНУ-ын Ерөнхийлөгч болон Цагаан ордон нь үндэсний хэмжээний AI стратегийг тодорхойлж, судалгаа, аюулгүй байдал болон боловсролын салбарын чиглэлийг зарласан.",
+                points: [
+                    {
+                        title: "Executive Order 13859 (2019) — American AI Initiative",
+                        detail: "Үндэсний анхны AI санаачилга. Холбооны байгууллагуудыг AI судалгаа, STEM боловсрол, ур чадварын хөгжилд анхаарахыг чиглүүлсэн."
+                    },
+                    {
+                        title: "Executive Order 14110 (2023.10) — Safe, Secure, and Trustworthy AI",
+                        detail: "Ерөнхийлөгч Жо Байдены баталсан цогц зарлиг. Боловсролын салбарт AI хэрэгслүүдийг аюулгүй ашиглах, багш нарыг дэмжих заавар зөвлөмж гаргахыг Боловсролын яаманд даалгасан."
+                    },
+                    {
+                        title: "National AI R&D Strategic Plan (2023)",
+                        detail: "Урт хугацааны судалгаа, хөгжүүлэлтийн үндэсний төлөвлөгөө (OSTP)."
+                    }
+                ],
+                sources: [
+                    { name: "White House — Executive Order 14110", url: "https://www.whitehouse.gov/briefing-room/presidential-actions/2023/10/30/executive-order-on-the-safe-secure-and-trustworthy-development-and-use-of-artificial-intelligence/" },
+                    { name: "National AI Initiative (ai.gov)", url: "https://www.ai.gov/" }
+                ]
+            },
+            {
+                id: 1,
+                badgeLabel: "Дээд боловсролын байгууллага",
+                title: "Их Дээд Сургуулиудын Бодлого ба AI Literacy",
+                statusPill: "Хориглохоос татгалзаж, AI бичиг үсгийн боловсролыг нэвтрүүлж байна",
+                statusColor: "bg-plum/15 text-plum border-plum/35",
+                summary: "АНУ-ын их сургуулиуд AI-г шууд хориглохоос илүүтэй оюутнуудад хариуцлагатай, үр дүнтэй ашиглах чадвар (AI Literacy) олгох бодлого баримталж байна.",
+                points: [
+                    {
+                        title: "EDUCAUSE Судалгаа (60%+ Хичээлийн Журам)",
+                        detail: "Дээд боловсролын мэдээллийн технологийн холбооны судалгаагаар их сургуулиудын 60 гаруй хувь нь хичээлийн хөтөлбөртөө (Syllabus) AI ашиглах журам баталсан."
+                    },
+                    {
+                        title: "Бүх Мэргэжилд Зориулсан AI Literacy",
+                        detail: "Зөвхөн програм хангамж гэлтгүй анагаах ухаан, хууль, бизнес, хүмүүнлэгийн чиглэлийн оюутнуудад AI хэрэглээний суурь ойлголт өгч байна."
+                    },
+                    {
+                        title: "R1 Их Сургуулиудын Санаачилгууд",
+                        detail: "Судалгааны томоохон их сургуулиуд оюутны өгөгдлийн нууцлалыг хадгалсан AI платформ, хүрээлэнгүүдийг хөгжүүлж байна."
+                    }
+                ],
+                sources: [
+                    { name: "EDUCAUSE AI Landscape Study", url: "https://www.educause.edu/research-and-publications/research/educause-ai-landscape-study" },
+                    { name: "American Council on Education (acenet.edu)", url: "https://www.acenet.edu/" }
+                ]
+            },
+            {
+                id: 2,
+                badgeLabel: "Засгийн газрын байгууллагын зохицуулалт",
+                title: "Боловсролын Яам ба NSF Зохицуулалт",
+                statusPill: "Humans in the Loop — Багш-оюутныг дэмжих зохицуулалт",
+                statusColor: "bg-crimson/15 text-crimson border-crimson/35",
+                summary: "АНУ-ын Боловсролын Яам болон Үндэсний Шинжлэх Ухааны Сан (NSF) нь бодлогын зөвлөмж, өгөгдлийн хамгаалалт болон судалгааны санхүүжилтийг зохицуулдаг.",
+                points: [
+                    {
+                        title: "U.S. Dept of Education Тайлан (2023.05)",
+                        detail: "'Artificial Intelligence and the Future of Teaching and Learning' баримт бичиг. Гол зарчим: 'Humans in the Loop' — AI нь багшийг орлохгүй, харин туслах хэрэгсэл."
+                    },
+                    {
+                        title: "Оюутны Өгөгдлийн Хамгаалалт ба Ил Тод Байдал",
+                        detail: "Алгоритмын ялгаварлан гадуурхалтаас сэргийлэх, оюутны хувийн мэдээллийг хамгаалах зарчмуудыг онцолсон."
+                    },
+                    {
+                        title: "National Science Foundation (NSF) AI Institutes",
+                        detail: "Боловсролын салбарт AI судалгаа, хэрэглээг хөгжүүлэх үндэсний хүрээлэнгүүдийг (4 боловсролын төв, ~$80M) санхүүжүүлдэг."
+                    }
+                ],
+                sources: [
+                    { name: "U.S. Dept of Education — Office of EdTech", url: "https://tech.ed.gov/ai/" },
+                    { name: "National Science Foundation (NSF) — AI Institutes", url: "https://new.nsf.gov/focus-areas/artificial-intelligence/institutes" }
+                ]
+            }
+        ];
+
+        // ---------------------------------------------------------------------
+        // FIVE MAIN TOPICS METADATA FOR SEAMLESS PREV/NEXT NAVIGATION
+        // ---------------------------------------------------------------------
+        const topicsMeta = [
+            { id: 0, short: "Бодлого ба Стратеги", title: "Бодлого ба Стратеги" },
+            { id: 1, short: "Төсөв ба Санхүүжилт", title: "Төсөв ба Санхүүжилт" },
+            { id: 2, short: "ASU Кейс судалгаа", title: "ASU Кейс судалгаа" },
+            { id: 3, short: "Оролцогч талууд", title: "Оролцогч талууд" },
+            { id: 4, short: "Эх сурвалжийн сан", title: "Эх сурвалжийн сан" }
+        ];
+
+        // ---------------------------------------------------------------------
+        // ASU CASE STUDY TIMELINE DATA
+        // ---------------------------------------------------------------------
+        const asuTimeline = [
+            {
+                phase: "2024 оны 1-р сар",
+                title: "OpenAI + ASU Түншлэл (ChatGPT Enterprise)",
+                badge: "АНУ-ын анхны их сургууль",
+                desc: "Arizona State University (ASU) нь OpenAI компанитай албан ёсоор түншилж, ChatGPT Enterprise-ийг их сургуулийн хэмжээнд нэвтрүүлсэн АНУ-ын анхны их сургууль болсон.",
+                highlights: [
+                    "Багш, судлаач, оюутнуудад аюулгүй Enterprise орчинд хандах боломж олгосон",
+                    "Сургалтын чанар, судалгааны бүтээмж болон захиргааны үйл явцыг дэмжих зорилготой",
+                    "Оюутны өгөгдлийг OpenAI-ийн ерөнхий загварыг сургахад ашиглахгүй байх хамгаалалттай"
+                ]
+            },
+            {
+                phase: "Инновацын санаачилга",
+                title: "AI Innovation Challenge (200+ Төсөл)",
+                badge: "200+ батлагдсан төсөл",
+                desc: "ASU нь багш, судлаач болон оюутнуудаас сургалт, судалгаанд AI ашиглах бүтээлч төслийн санал авч, 200 гаруй төслийг дэмжин хэрэгжүүлж эхэлсэн.",
+                highlights: [
+                    "Төрөл бүрийн мэргэжлийн хичээлд зориулсан тусгай AI туслах хэрэгслүүд",
+                    "Багш нарын хичээл төлөвлөлт, үнэлгээний дэмжлэгийн шинэ загварууд",
+                    "Судалгааны өгөгдөл шинжилгээ ба загварчлалын төслүүд"
+                ]
+            },
+            {
+                phase: "Сургалтын хэрэглээ",
+                title: "Хувийн AI Туслах Багш (AI Tutor) & Бичгийн Ур Чадвар",
+                badge: "Хувьчилсан сургалт",
+                desc: "Оюутнуудад зориулсан хувийн AI туслах багш, академик бичгийн ур чадвар хөгжүүлэх хэрэгсэл болон судалгааны өгөгдөл боловсруулах системүүдийг нэвтрүүлсэн.",
+                highlights: [
+                    "Оюутны суралцах хурд, ойлголтын түвшинд тохирсон чиглүүлэгч туслах",
+                    "Академик бичгийн бүтэц, найруулга, эшлэл зүйд суралцахад туслах хэрэгсэл",
+                    "Их хэмжээний судалгааны өгөгдлийг цэгцлэх, боловсруулах боломж"
+                ]
+            }
+        ];
+
+        // ---------------------------------------------------------------------
+        // STAKEHOLDERS DATA
+        // ---------------------------------------------------------------------
+        const stakeholdersList = [
+            {
+                group: "Бодлого боловсруулагчид",
+                entities: "White House OSTP, U.S. Department of Education",
+                badgeBg: "bg-champagne text-coffee",
+                role: "Хууль эрх зүй, үндэсний стратегийн чиглэл болон ёс зүй, аюулгүй байдлын хэм хэмжээг тогтоогчид.",
+                example: "Executive Order 14110 болон Боловсролын яамны 'AI and the Future of Teaching and Learning' удирдамж."
+            },
+            {
+                group: "Санхүүжүүлэгч ба Судалгаа",
+                entities: "National Science Foundation (NSF), Institute of Education Sciences (IES)",
+                badgeBg: "bg-whiskey/30 text-balsamico",
+                role: "Их сургуулиудын AI судалгаа болон боловсролын технологийн шинэчлэлд грант, санхүүжилт олгогчид.",
+                example: "NSF-ийн үндэсний AI хүрээлэнгүүд ($500M нийт; боловсролын чиглэлд ~$80M)."
+            },
+            {
+                group: "Их дээд сургууль, Багш, Оюутнууд",
+                entities: "Arizona State University (ASU) болон бусад их сургуулиуд",
+                badgeBg: "bg-honey/15 text-honey",
+                role: "AI-г бодит сургалт, судалгаанд туршин нэвтрүүлж, AI Literacy болон шинэ арга зүйг хэрэгжүүлэгчид.",
+                example: "ASU + OpenAI түншлэл, AI Innovation Challenge болон дотоод Syllabus бодлогууд."
+            },
+            {
+                group: "Технологийн хувийн хэвшил",
+                entities: "OpenAI, Microsoft, Google, Khan Academy (Khanmigo)",
+                badgeBg: "bg-coffee/15 text-coffee",
+                role: "AI загвар, үүлэн дэд бүтэц болон сургалтын туслах платформуудыг нийлүүлэгчид.",
+                example: "ChatGPT Enterprise, үүлэн тооцооллын дэд бүтэц болон боловсролын AI туслах платформууд."
+            }
+        ];
+
+        // ---------------------------------------------------------------------
+        // SOURCE LINKS & RESOURCES DATA
+        // ---------------------------------------------------------------------
+        const officialSources = [
+            {
+                title: "White House — AI Executive Orders & Policy",
+                org: "The White House (whitehouse.gov)",
+                category: "strategy",
+                categoryLabel: "Улсын стратеги",
+                desc: "Ерөнхийлөгчийн AI зарлигууд (EO 13859, EO 14110) болон үндэсний бодлогын мэдэгдлүүд.",
+                url: "https://www.whitehouse.gov"
+            },
+            {
+                title: "National Artificial Intelligence Initiative Office",
+                org: "U.S. Government (ai.gov)",
+                category: "strategy",
+                categoryLabel: "Улсын стратеги",
+                desc: "АНУ-ын үндэсний AI стратеги, судалгааны төлөвлөгөө болон холбооны хөтөлбөрүүдийн нэгдсэн портал.",
+                url: "https://www.ai.gov"
+            },
+            {
+                title: "U.S. Dept of Education — Office of Educational Technology",
+                org: "U.S. Department of Education (tech.ed.gov/ai)",
+                category: "gov",
+                categoryLabel: "Засгийн газар",
+                desc: "'Artificial Intelligence and the Future of Teaching and Learning' тайлан ба 'Humans in the Loop' зөвлөмж.",
+                url: "https://tech.ed.gov/ai/"
+            },
+            {
+                title: "National Science Foundation — AI Institutes",
+                org: "National Science Foundation (nsf.gov)",
+                category: "gov",
+                categoryLabel: "Засгийн газар",
+                desc: "Үндэсний хэмжээний AI судалгааны хүрээлэнгүүд ба боловсролын AI судалгааны грантууд.",
+                url: "https://new.nsf.gov"
+            },
+            {
+                title: "EDUCAUSE — AI Landscape & Higher Ed Research",
+                org: "EDUCAUSE (educause.edu)",
+                category: "higher-ed",
+                categoryLabel: "Дээд боловсрол",
+                desc: "Дээд боловсролын байгууллагуудын AI бодлого, бэлэн байдал болон сургалтын хөтөлбөрийн судалгаа.",
+                url: "https://www.educause.edu"
+            },
+            {
+                title: "American Council on Education (ACE)",
+                org: "ACE (acenet.edu)",
+                category: "higher-ed",
+                categoryLabel: "Дээд боловсрол",
+                desc: "АНУ-ын их дээд сургуулиудын бодлого, манлайлал болон боловсролын чиг хандлага.",
+                url: "https://www.acenet.edu"
+            },
+            {
+                title: "Arizona State University — AI Innovation",
+                org: "Arizona State University (ai.asu.edu)",
+                category: "higher-ed",
+                categoryLabel: "Дээд боловсрол",
+                desc: "ASU + OpenAI түншлэл, ChatGPT Enterprise хэрэглээ болон AI Innovation Challenge төслүүд.",
+                url: "https://ai.asu.edu"
+            },
+            {
+                title: "NITRD — Federal AI R&D Budget & Coordination",
+                org: "Networking and Information Technology R&D (nitrd.gov)",
+                category: "budget",
+                categoryLabel: "Төсөв",
+                desc: "Холбооны засгийн газрын AI R&D төсвийн зохицуулалт ба жилийн тайлангууд.",
+                url: "https://www.nitrd.gov"
+            }
+        ];
+
+        // ---------------------------------------------------------------------
+        // VIEW STATE MANAGEMENT (LANDING HUB <-> TOPIC VIEW)
+        // ---------------------------------------------------------------------
+        let currentTopicIndex = 0;
+        let budgetChartInstance = null;
+        let currentChartType = 'bar';
+        let selectedSourceFilter = 'all';
+
+        function updateNavActiveState(activeTopicOrNull) {
+            const pills = document.querySelectorAll('.nav-pill');
+            pills.forEach(p => {
+                p.className = "nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold text-plum hover:text-obsidian hover:bg-[#F4FEFF]/85 transition-all cursor-pointer whitespace-nowrap";
+            });
+
+            if (activeTopicOrNull === null) {
+                const homeBtn = document.getElementById('nav-home');
+                if (homeBtn) {
+                    homeBtn.className = "nav-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-obsidian text-iceMist shadow-2xs transition-all cursor-pointer whitespace-nowrap";
+                }
+            } else {
+                const activeBtn = document.getElementById(`nav-topic-${activeTopicOrNull}`);
+                if (activeBtn) {
+                    activeBtn.className = "nav-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-obsidian text-iceMist shadow-2xs transition-all cursor-pointer whitespace-nowrap";
+                }
+            }
+        }
+
+        function showLandingHub() {
+            document.getElementById('topicView').classList.add('hidden');
+            document.getElementById('landingHub').classList.remove('hidden');
+            updateNavActiveState(null);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openTopicView(index) {
+            currentTopicIndex = ((index % topicsMeta.length) + topicsMeta.length) % topicsMeta.length;
+
+            document.getElementById('landingHub').classList.add('hidden');
+            const topicSection = document.getElementById('topicView');
+            topicSection.classList.remove('hidden');
+
+            // Re-trigger entrance animation
+            topicSection.classList.remove('animate-panel');
+            void topicSection.offsetWidth;
+            topicSection.classList.add('animate-panel');
+
+            updateNavActiveState(currentTopicIndex);
+
+            // Update step badge & prev/next labels
+            const prevIdx = (currentTopicIndex - 1 + topicsMeta.length) % topicsMeta.length;
+            const nextIdx = (currentTopicIndex + 1) % topicsMeta.length;
+
+            document.getElementById('topicStepBadge').textContent = topicsMeta[currentTopicIndex].title;
+            document.getElementById('prevTopicLabel').textContent = `Өмнөх (${topicsMeta[prevIdx].short})`;
+            document.getElementById('nextTopicLabel').textContent = `Дараагийнх (${topicsMeta[nextIdx].short})`;
+
+            renderTopicContent(currentTopicIndex);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        function stepTopic(delta) {
+            openTopicView(currentTopicIndex + delta);
+        }
+
+        // ---------------------------------------------------------------------
+        // RENDER EACH TOPIC'S DETAILED VIEW
+        // ---------------------------------------------------------------------
+        function renderTopicContent(index) {
+            const container = document.getElementById('topicDetailContainer');
+
+            if (index === 0) {
+                // БОДЛОГО БА СТРАТЕГИ
+                container.innerHTML = `
+                    <div class="space-y-6">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slateBlue/35">
+                            <div>
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slateBlue/25 text-plum text-xs font-extrabold mb-2">
+                                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-crimson"></i>
+                                    Бодлого ба Стратеги
+                                </span>
+                                <h2 class="text-2xl sm:text-3xl font-black text-obsidian">
+                                    АНУ-ын AI Стратеги ба Зохицуулалтын Чиглэлүүд
+                                </h2>
+                                <p class="text-sm sm:text-base text-dusk mt-1">
+                                    Үндэсний стратеги, дээд боловсролын бодлого болон засгийн газрын зохицуулалтын гол баримтууд ба албан ёсны эх сурвалжууд.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                            ${policyPillars.map((pillar) => `
+                                <div class="rounded-3xl border border-slateBlue/40 bg-iceMist/70 p-5 flex flex-col justify-between space-y-4">
+                                    <div class="space-y-3">
+                                        <div class="text-xs font-extrabold text-crimson">${pillar.badgeLabel}</div>
+                                        <h3 class="text-lg font-extrabold text-obsidian leading-snug">${pillar.title}</h3>
+                                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-xs font-bold ${pillar.statusColor}">
+                                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5 shrink-0"></i>
+                                            <span>${pillar.statusPill}</span>
+                                        </div>
+                                        <p class="text-xs sm:text-sm text-dusk leading-relaxed">${pillar.summary}</p>
+                                        <div class="space-y-2.5 pt-1">
+                                            ${pillar.points.map(pt => `
+                                                <div class="rounded-2xl bg-[#F4FEFF] border border-slateBlue/35 p-3.5">
+                                                    <h4 class="text-xs sm:text-sm font-extrabold text-obsidian">${pt.title}</h4>
+                                                    <p class="text-xs text-dusk mt-1 leading-relaxed">${pt.detail}</p>
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+
+                                    <div class="pt-3 border-t border-slateBlue/30 space-y-2">
+                                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-crimson">Эх сурвалж</div>
+                                        ${pillar.sources.map(src => `
+                                            <a href="${src.url}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F4FEFF] hover:bg-slateBlue/25 border border-slateBlue/35 hover:border-crimson text-xs font-bold text-obsidian hover:text-crimson transition-all">
+                                                <span class="truncate">${src.name}</span>
+                                                <i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0 text-crimson"></i>
+                                            </a>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (index === 1) {
+                // ТӨСӨВ БА САНХҮҮЖИЛТ (CHART.JS BAR / DOUGHNUT)
+                container.innerHTML = `
+                    <div class="space-y-6">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slateBlue/35">
+                            <div>
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-crimson/15 text-crimson text-xs font-extrabold mb-2">
+                                    <i data-lucide="pie-chart" class="w-3.5 h-3.5 text-crimson"></i>
+                                    Төсөв ба Санхүүжилт (Холбооны Засгийн Газар &amp; NSF)
+                                </span>
+                                <h2 class="text-2xl sm:text-3xl font-black text-obsidian">
+                                    AI Судалгаа ба Боловсролд Зарцуулж Буй Санхүүжилт
+                                </h2>
+                                <p class="text-sm sm:text-base text-dusk mt-1">
+                                    АНУ-ын хувьд AI-ийн хөрөнгө оруулалт нь Холбооны засгийн газрын (NITRD) болон NSF-ийн судалгааны сангуудаар дамжин хуваарилагддаг.
+                                </p>
+                            </div>
+
+                            <!-- Chart Type Toggle -->
+                            <div class="inline-flex items-center p-1 rounded-2xl bg-slateBlue/25 border border-slateBlue/40 self-start lg:self-auto">
+                                <button onclick="toggleBudgetChart('bar')" id="toggleBarBtn" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-obsidian text-iceMist shadow-2xs transition-all cursor-pointer flex items-center gap-1.5">
+                                    <i data-lucide="bar-chart-2" class="w-3.5 h-3.5"></i>
+                                    <span>Баганан</span>
+                                </button>
+                                <button onclick="toggleBudgetChart('doughnut')" id="toggleDoughnutBtn" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-plum hover:text-obsidian transition-all cursor-pointer flex items-center gap-1.5">
+                                    <i data-lucide="disc" class="w-3.5 h-3.5"></i>
+                                    <span>Дугуй</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                            <!-- Left Budget Breakdown Cards -->
+                            <div class="lg:col-span-5 space-y-4">
+                                <div class="p-4 rounded-2xl bg-slateBlue/20 border border-slateBlue/40">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold uppercase text-plum">Холбооны Иргэний AI R&amp;D</span>
+                                        <span class="text-lg font-black text-obsidian">~$3.1B / жил</span>
+                                    </div>
+                                    <p class="text-xs text-dusk mt-1">NITRD тайлангаар иргэний болон судалгааны AI хөтөлбөрүүдэд хуваарилагдах нийт төсөв.</p>
+                                </div>
+
+                                <div class="p-4 rounded-2xl bg-plum/12 border border-plum/30">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold uppercase text-plum">NSF AI Institutes (25 төв)</span>
+                                        <span class="text-lg font-black text-obsidian">$500M</span>
+                                    </div>
+                                    <p class="text-xs text-dusk mt-1">Үндэсний Шинжлэх Ухааны Сангаас 25 AI хүрээлэнг тус бүр $20 саяар санхүүжүүлсэн.</p>
+                                </div>
+
+                                <div class="p-4 rounded-2xl bg-gradient-to-r from-obsidian via-plum to-crimson text-iceMist border border-slateBlue/30">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold uppercase text-slateBlue">Боловсролын AI Шууд Санхүүжилт</span>
+                                        <span class="text-lg font-black text-iceMist">~$80M</span>
+                                    </div>
+                                    <p class="text-xs text-iceMist/90 mt-1">Боловсрол ба сургалтад төвлөрсөн 4 үндсэн NSF хүрээлэн (Engaged Learning, Student-AI Teaming зэрэг).</p>
+                                </div>
+                            </div>
+
+                            <!-- Right Interactive Chart.js Canvas -->
+                            <div class="lg:col-span-7 rounded-3xl bg-iceMist/75 border border-slateBlue/40 p-4 sm:p-6">
+                                <div class="text-xs font-bold text-crimson mb-3">
+                                    Санхүүжилтийн харьцуулалт (Сая ам.доллар — $M)
+                                </div>
+                                <div class="relative h-64 sm:h-72 w-full">
+                                    <canvas id="budgetChartCanvas"></canvas>
+                                </div>
+                                <div class="mt-4 pt-3 border-t border-slateBlue/30 flex items-center justify-between text-xs text-dusk">
+                                    <span>Эх сурвалж: NITRD &amp; NSF.gov</span>
+                                    <a href="https://www.nitrd.gov" target="_blank" rel="noopener noreferrer" class="text-crimson font-bold hover:underline inline-flex items-center gap-1">
+                                        nitrd.gov <i data-lucide="external-link" class="w-3 h-3"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                initBudgetChart(currentChartType);
+            } else if (index === 2) {
+                // ASU CASE STUDY TIMELINE
+                container.innerHTML = `
+                    <div class="space-y-6">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slateBlue/35">
+                            <div>
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-plum/15 text-plum text-xs font-extrabold mb-2">
+                                    <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-crimson"></i>
+                                    Дээд Боловсролын Кейс Судалгаа
+                                </span>
+                                <h2 class="text-2xl sm:text-3xl font-black text-obsidian">
+                                    Arizona State University (ASU) — AI Стратеги
+                                </h2>
+                                <p class="text-sm sm:text-base text-dusk mt-1">
+                                    AI-г сургалт, судалгаа болон инновацын системд өргөн цар хүрээтэй нэвтрүүлсэн тэргүүлэх жишээ.
+                                </p>
+                            </div>
+                            <a href="https://ai.asu.edu" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-obsidian via-plum to-crimson text-iceMist font-bold text-xs sm:text-sm inline-flex items-center gap-2 shadow-sm self-start md:self-auto shrink-0">
+                                <span>ai.asu.edu</span>
+                                <i data-lucide="external-link" class="w-4 h-4 text-iceMist"></i>
+                            </a>
+                        </div>
+
+                        <!-- Timeline Steps -->
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                            ${asuTimeline.map((item) => `
+                                <div class="rounded-3xl border border-slateBlue/40 bg-gradient-to-b from-iceMist to-[#F4FEFF] p-6 flex flex-col justify-between shadow-2xs">
+                                    <div>
+                                        <div class="flex items-center justify-between gap-2 mb-3">
+                                            <span class="text-xs font-extrabold text-crimson">${item.phase}</span>
+                                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slateBlue/25 text-obsidian border border-slateBlue/45">${item.badge}</span>
+                                        </div>
+                                        <h3 class="text-lg font-extrabold text-obsidian mb-2">${item.title}</h3>
+                                        <p class="text-xs sm:text-sm text-dusk leading-relaxed mb-4">${item.desc}</p>
+                                        <ul class="space-y-2">
+                                            ${item.highlights.map(h => `
+                                                <li class="flex items-start gap-2 text-xs text-obsidian/90">
+                                                    <span class="w-4 h-4 rounded-full bg-crimson/15 text-crimson flex items-center justify-center shrink-0 mt-0.5 font-bold">✓</span>
+                                                    <span>${h}</span>
+                                                </li>
+                                            `).join('')}
+                                        </ul>
+                                    </div>
+                                    <div class="mt-5 pt-3 border-t border-slateBlue/30 text-[11px] font-bold text-crimson">
+                                        ASU AI Innovation
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (index === 3) {
+                // ОРОЛЦОГЧ ТАЛУУД ECOSYSTEM
+                const ecosystemBadgeStyles = [
+                    "bg-slateBlue/25 text-obsidian",
+                    "bg-plum/15 text-plum",
+                    "bg-crimson/15 text-crimson",
+                    "bg-obsidian/10 text-obsidian"
+                ];
+                container.innerHTML = `
+                    <div class="space-y-6">
+                        <div class="pb-6 border-b border-slateBlue/35">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slateBlue/25 text-plum text-xs font-extrabold mb-2">
+                                <i data-lucide="network" class="w-3.5 h-3.5 text-crimson"></i>
+                                Оролцогч талууд
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-black text-obsidian">
+                                АНУ-ын Боловсролын AI Экосистемийн Гол Талууд
+                            </h2>
+                            <p class="text-sm sm:text-base text-dusk mt-1">
+                                Бодлого тодорхойлогч, санхүүжүүлэгч, их сургуулиуд болон технологийн салбарын хамтын уялдаа.
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            ${stakeholdersList.map((st, idx) => `
+                                <div class="bento-card rounded-3xl border border-slateBlue/40 bg-iceMist/65 p-6 flex flex-col justify-between shadow-2xs">
+                                    <div>
+                                        <div class="flex items-center justify-between gap-2 mb-3">
+                                            <span class="text-xs font-extrabold px-3 py-1 rounded-full ${ecosystemBadgeStyles[idx % ecosystemBadgeStyles.length]}">
+                                                ${st.group}
+                                            </span>
+                                        </div>
+                                        <h3 class="text-lg font-extrabold text-obsidian mb-2">${st.entities}</h3>
+                                        <p class="text-sm text-dusk leading-relaxed mb-3">${st.role}</p>
+                                    </div>
+                                    <div class="p-3.5 rounded-2xl bg-[#F4FEFF] border border-slateBlue/35 text-xs text-plum">
+                                        <strong class="text-obsidian">Жишээ:</strong> ${st.example}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (index === 4) {
+                // ЭХ СУРВАЛЖИЙН САН & FILTERABLE RESOURCES
+                container.innerHTML = `
+                    <div class="space-y-6">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slateBlue/35">
+                            <div>
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-crimson/15 text-crimson text-xs font-extrabold mb-2">
+                                    <i data-lucide="bookmark-check" class="w-3.5 h-3.5 text-crimson"></i>
+                                    Эх сурвалжийн сан
+                                </span>
+                                <h2 class="text-2xl sm:text-3xl font-black text-obsidian">
+                                    Албан Ёсны Баримт Бичиг ба Эх Сурвалжийн Линкүүд
+                                </h2>
+                                <p class="text-sm sm:text-base text-dusk mt-1">
+                                    Мэдээллийн эх сурвалжуудыг ангиллаар шүүж, албан ёсны холбоосоор орж үзнэ үү.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Filter Pills -->
+                        <div class="flex flex-wrap gap-2">
+                            ${[
+                                { key: 'all', label: 'Бүгд' },
+                                { key: 'strategy', label: 'Улсын стратеги' },
+                                { key: 'higher-ed', label: 'Дээд боловсрол' },
+                                { key: 'gov', label: 'Засгийн газар' },
+                                { key: 'budget', label: 'Төсөв' }
+                            ].map(f => `
+                                <button onclick="filterSources('${f.key}')" data-filter="${f.key}" class="source-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${selectedSourceFilter === f.key ? 'bg-obsidian text-iceMist border-obsidian shadow-2xs' : 'bg-iceMist text-plum border-slateBlue/40 hover:bg-slateBlue/25'}">
+                                    ${f.label}
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <!-- Filtered Source Cards -->
+                        <div id="filteredSourcesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Populated by renderFilteredSources() -->
+                        </div>
+                    </div>
+                `;
+                renderFilteredSources();
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // BUDGET CHART (CHART.JS BAR / DOUGHNUT)
+        // ---------------------------------------------------------------------
+        function initBudgetChart(type) {
+            currentChartType = type;
+            const canvas = document.getElementById('budgetChartCanvas');
+            if (!canvas) return;
+
+            if (budgetChartInstance) {
+                budgetChartInstance.destroy();
+            }
+
+            const ctx = canvas.getContext('2d');
+            budgetChartInstance = new Chart(ctx, {
+                type: type,
+                data: {
+                    labels: [
+                        'Бусад Холбооны AI R&D',
+                        'NSF AI Institutes (Бусад)',
+                        'Боловсролын AI (NSF 4 төв)'
+                    ],
+                    datasets: [{
+                        label: 'Санхүүжилт ($ Сая)',
+                        data: [2600, 420, 80],
+                        backgroundColor: [
+                            'rgba(33, 24, 40, 0.92)',
+                            'rgba(73, 39, 63, 0.90)',
+                            'rgba(119, 8, 14, 0.92)'
+                        ],
+                        borderColor: [
+                            '#211828',
+                            '#49273F',
+                            '#77080E'
+                        ],
+                        borderWidth: 2,
+                        borderRadius: type === 'bar' ? 10 : 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: type === 'doughnut',
+                            position: 'bottom',
+                            labels: {
+                                font: { family: 'Inter', size: 12, weight: '600' },
+                                color: '#211828',
+                                padding: 14
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const val = context.parsed.y !== undefined ? context.parsed.y : context.parsed;
+                                    return ` $${val} сая ам.доллар`;
+                                }
+                            }
+                        }
+                    },
+                    scales: type === 'bar' ? {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: v => '$' + v + 'M',
+                                font: { family: 'Inter', size: 11, weight: '600' },
+                                color: '#49273F'
+                            },
+                            grid: { color: 'rgba(112, 111, 139, 0.18)' }
+                        },
+                        x: {
+                            ticks: {
+                                font: { family: 'Inter', size: 11, weight: '700' },
+                                color: '#211828'
+                            },
+                            grid: { display: false }
+                        }
+                    } : {}
+                }
+            });
+        }
+
+        function toggleBudgetChart(type) {
+            const barBtn = document.getElementById('toggleBarBtn');
+            const doughnutBtn = document.getElementById('toggleDoughnutBtn');
+
+            if (barBtn && doughnutBtn) {
+                if (type === 'bar') {
+                    barBtn.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-obsidian text-iceMist shadow-2xs transition-all cursor-pointer flex items-center gap-1.5";
+                    doughnutBtn.className = "px-3.5 py-1.5 rounded-xl text-xs font-semibold text-plum hover:text-obsidian transition-all cursor-pointer flex items-center gap-1.5";
+                } else {
+                    doughnutBtn.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-obsidian text-iceMist shadow-2xs transition-all cursor-pointer flex items-center gap-1.5";
+                    barBtn.className = "px-3.5 py-1.5 rounded-xl text-xs font-semibold text-plum hover:text-obsidian transition-all cursor-pointer flex items-center gap-1.5";
+                }
+            }
+            initBudgetChart(type);
+        }
+
+        // ---------------------------------------------------------------------
+        // FILTERABLE SOURCE LINKS
+        // ---------------------------------------------------------------------
+        function renderFilteredSources() {
+            const grid = document.getElementById('filteredSourcesGrid');
+            if (!grid) return;
+
+            const matches = selectedSourceFilter === 'all'
+                ? officialSources
+                : officialSources.filter(item => item.category === selectedSourceFilter);
+
+            grid.innerHTML = matches.map(src => `
+                <a href="${src.url}" target="_blank" rel="noopener noreferrer" class="bento-card rounded-2xl border border-slateBlue/40 bg-iceMist/75 hover:bg-[#F4FEFF] p-5 flex flex-col justify-between gap-3 transition-all group">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slateBlue/25 text-obsidian border border-slateBlue/45">
+                                ${src.categoryLabel}
+                            </span>
+                            <span class="text-[11px] font-semibold text-crimson truncate">${src.org}</span>
+                        </div>
+                        <h3 class="text-base font-extrabold text-obsidian group-hover:text-crimson transition-colors">
+                            ${src.title}
+                        </h3>
+                        <p class="text-xs sm:text-sm text-dusk mt-1 leading-relaxed">
+                            ${src.desc}
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-slateBlue/30 flex items-center justify-between text-xs font-bold text-crimson">
+                        <span class="truncate">${src.url}</span>
+                        <i data-lucide="external-link" class="w-4 h-4 shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                    </div>
+                </a>
+            `).join('');
+        }
+
+        function filterSources(catKey) {
+            selectedSourceFilter = catKey;
+            document.querySelectorAll('.source-filter-btn').forEach(btn => {
+                const isSelected = btn.dataset.filter === catKey;
+                btn.className = `source-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${isSelected ? 'bg-obsidian text-iceMist border-obsidian shadow-2xs' : 'bg-iceMist text-plum border-slateBlue/40 hover:bg-slateBlue/25'}`;
+            });
+            renderFilteredSources();
+            lucide.createIcons();
+        }
+
+        // Initialize icons & default landing state
+        window.addEventListener('DOMContentLoaded', () => {
+            updateNavActiveState(null);
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
