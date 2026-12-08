@@ -491,6 +491,49 @@
     <!-- ===================================================================== -->
     <script>
         // ---------------------------------------------------------------------
+        // TOPICS METADATA & TEAM MEMBERS (REQUIRED FOR NAVIGATION & TEAM VIEW)
+        // ---------------------------------------------------------------------
+        const topicsMeta = [
+            { short: "Бодлого", title: "Бодлого ба Стратеги" },
+            { short: "Төсөв", title: "Төсөв ба Санхүүжилт" },
+            { short: "ASU Кейс", title: "Arizona State University (ASU) — AI Стратеги" },
+            { short: "Оролцогч", title: "Оролцогч талууд" },
+            { short: "Эх сурвалж", title: "Эх сурвалжийн сан" },
+            { short: "Баг", title: "Багийн гишүүд (Team)" }
+        ];
+
+        const teamMembers = [
+            {
+                initials: "БТ",
+                focus: "Бодлого & Стратеги",
+                name: "Багийн Гишүүн 1",
+                role: "Судалгааны Ахлагч",
+                bio: "АНУ-ын холбооны AI зарлиг (EO 13859, 14110) болон Боловсролын яамны зохицуулалтын баримт бичгүүдийг судлан нэгтгэсэн."
+            },
+            {
+                initials: "ЭМ",
+                focus: "Төсөв & Дата",
+                name: "Багийн Гишүүн 2",
+                role: "Өгөгдлийн Шинжээч",
+                bio: "NITRD болон Үндэсний Шинжлэх Ухааны Сангийн (NSF) AI судалгааны төсөв, санхүүжилтийн тоон үзүүлэлтүүдийг боловсруулсан."
+            },
+            {
+                initials: "СБ",
+                focus: "Их Сургуулийн Кейс",
+                name: "Багийн Гишүүн 3",
+                role: "Дээд Боловсролын Судлаач",
+                bio: "Arizona State University (ASU) + OpenAI түншлэл болон их сургуулиудын AI Literacy хөтөлбөрийн туршлагыг судалсан."
+            },
+            {
+                initials: "ХГ",
+                focus: "UI/UX & Хөгжүүлэлт",
+                name: "Багийн Гишүүн 4",
+                role: "Вэб Хөгжүүлэгч",
+                bio: "Судалгааны мэдээллийг интерактив график, экосистем болон AI Q&A туслахтай вэб платформ болгон хөгжүүлсэн."
+            }
+        ];
+
+        // ---------------------------------------------------------------------
         // POLICY & STRATEGY PILLARS DATA (REQUIRED FOR TOPIC 0)
         // ---------------------------------------------------------------------
         const policyPillars = [
@@ -1259,6 +1302,29 @@
             handleAiQuestionSubmit(new Event('submit'));
         }
 
+        // Smart local fallback engine so Q&A works reliably on Render/GitHub Pages without an external API key
+        function getLocalResearchAnswer(question) {
+            const q = question.toLowerCase();
+
+            if (q.includes('asu') || q.includes('openai') || q.includes('chatgpt') || q.includes('сургууль') || q.includes('кейс') || q.includes('tutor')) {
+                return `🎓 Arizona State University (ASU) + OpenAI Түншлэл:\n• 2024 оны 1-р сард ASU нь OpenAI-тай албан ёсоор түншилж, ChatGPT Enterprise-ийг их сургуулийн хэмжээнд нэвтрүүлсэн АНУ-ын АНХНЫ их сургууль болсон.\n• "AI Innovation Challenge" санаачилгын хүрээнд багш, оюутнуудын 200 гаруй AI төслийг санхүүжүүлэн хэрэгжүүлж байна.\n• Гол хэрэглээ: Хувийн AI туслах багш (AI Tutor), академик бичгийн чадвар хөгжүүлэх хэрэгсэл болон оюутны өгөгдлийг хамгаалсан Enterprise орчин.`;
+            }
+
+            if (q.includes('төсөв') || q.includes('мөнгө') || q.includes('санхүү') || q.includes('3.1') || q.includes('500') || q.includes('nsf') || q.includes('хэд')) {
+                return `💰 АНУ-ын AI Судалгаа ба Боловсролын Төсөв:\n• Холбооны иргэний AI R&D нийт төсөв: Жилд ~$3.1 тэрбум ам.доллар (NITRD тайлангаар).\n• NSF AI Institutes: Үндэсний Шинжлэх Ухааны Сангаас 25 үндэсний хүрээлэнг тус бүр $20 саяар буюу нийт $500 сая ам.доллараар санхүүжүүлсэн.\n• Боловсролын AI шууд санхүүжилт: Боловсрол, сургалтад төвлөрсөн 4 үндсэн NSF хүрээлэнд ~$80 сая ам.доллар зарцуулж байна.`;
+            }
+
+            if (q.includes('14110') || q.includes('13859') || q.includes('зарлиг') || q.includes('ерөнхийлөгч') || q.includes('бодлого') || q.includes('стратеги') || q.includes('яам') || q.includes('humans')) {
+                return `📜 АНУ-ын AI Бодлого ба Зарлигууд:\n• Executive Order 13859 (2019): "American AI Initiative" зарлигаар анхны үндэсний AI стратегийг баталсан.\n• Executive Order 14110 (2023.10): Ерөнхийлөгч Жо Байдены баталсан "Safe, Secure, and Trustworthy AI" зарлигт боловсролын салбарт AI-г аюулгүй ашиглах, багш нарыг дэмжих заалтууд багтсан.\n• Боловсролын Яам (2023.05): "Humans in the Loop" буюу AI нь багшийг орлохгүй, харин туслах хэрэгсэл байна гэсэн суурь зарчим баримталдаг.\n• Их сургуулиуд: EDUCAUSE судалгаагаар их сургуулиудын 60%+ нь хичээлийн хөтөлбөртөө (Syllabus) AI журамтай болсон.`;
+            }
+
+            if (q.includes('оролцогч') || q.includes('stakeholder') || q.includes('хэн')) {
+                return `🤝 Гол Оролцогч Талууд (Stakeholders):\n1. Бодлого боловсруулагчид: White House OSTP, U.S. Department of Education.\n2. Санхүүжүүлэгчид: National Science Foundation (NSF), IES.\n3. Их дээд сургуулиуд: Arizona State University (ASU) болон бусад R1 сургуулиуд.\n4. Технологийн компаниуд: OpenAI, Microsoft, Google, Khan Academy (Khanmigo).`;
+            }
+
+            return `📌 Товч мэдээлэл:\n• Үндэсний бодлого: Executive Order 14110 (2023) болон Боловсролын яамны "Humans in the Loop" зарчим.\n• Төсөв: Холбооны AI R&D жилд ~$3.1B, NSF AI хүрээлэнгүүд $500M (Боловсролд ~$80M).\n• Кейс сургууль: Arizona State University (ASU) нь OpenAI-тай түншилж 200+ AI төсөл хэрэгжүүлж байна.\n\nТа "Төсөв хэд вэ?", "ASU + OpenAI?" эсвэл "EO 14110 гэж юу вэ?" гэж илүү нарийвчлан асуугаарай!`;
+        }
+
         async function fetchGeminiAnswerWithRetry(userQuestion) {
             const apiKey = "";
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
@@ -1284,25 +1350,21 @@
                 }
             };
 
-            const delays = [1000, 2000, 4000];
-            for (let attempt = 0; attempt <= delays.length; attempt++) {
-                try {
-                    const response = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                    const data = await response.json();
-                    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (reply) return reply;
-                    throw new Error('Empty response');
-                } catch (err) {
-                    if (attempt === delays.length) {
-                        return "Уучлаарай, одоогоор AI холболт түр саатлаа. Та вэбсайтын 'Бодлого ба Стратеги', 'Төсөв ба Санхүүжилт' болон 'ASU Кейс' хэсгүүдээс дэлгэрэнгүй мэдээллийг үзнэ үү.";
-                    }
-                    await new Promise(res => setTimeout(res, delays[attempt]));
-                }
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+                const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (reply) return reply;
+                throw new Error('Empty response');
+            } catch (err) {
+                // Fallback smoothly to the built-in research knowledge base when deployed statically on Render/GitHub
+                await new Promise(res => setTimeout(res, 350));
+                return getLocalResearchAnswer(userQuestion);
             }
         }
 
