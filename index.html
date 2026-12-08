@@ -114,32 +114,23 @@
 
             <!-- Quick Topic Switcher Pills (visible on lg+ screens to prevent crowding) -->
             <nav aria-label="Сэдвүүд" class="hidden lg:flex items-center gap-1 bg-slateBlue/20 p-1 rounded-2xl border border-slateBlue/35">
-                <button onclick="showLandingHub()" id="nav-home" class="nav-pill px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap">
+                <button onclick="showLandingHub()" id="nav-home" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap">
                     Нүүр
                 </button>
-                <button onclick="openTopicView(0)" id="nav-topic-0" class="nav-pill px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap">
+                <button onclick="openTopicView(0)" id="nav-topic-0" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap">
                     Бодлого
                 </button>
-                <button onclick="openTopicView(1)" id="nav-topic-1" class="nav-pill px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap">
+                <button onclick="openTopicView(1)" id="nav-topic-1" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap">
                     Төсөв
                 </button>
-                <button onclick="openTopicView(2)" id="nav-topic-2" class="nav-pill px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap">
+                <button onclick="openTopicView(2)" id="nav-topic-2" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap">
                     ASU Кейс
                 </button>
-                <button onclick="openTopicView(3)" id="nav-topic-3" class="nav-pill px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap">
+                <button onclick="openTopicView(3)" id="nav-topic-3" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap">
                     Оролцогч талууд
                 </button>
-                <button onclick="openTopicView(4)" id="nav-topic-4" class="nav-pill px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap">
-                    Эх сурвалж
-                </button>
-                <button onclick="openTopicView(5)" id="nav-topic-5" class="nav-pill px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap">
-                    Баг (Team)
-                </button>
                 <button onclick="openTopicView(4)" id="nav-topic-4" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap">
-                    Эх сурвалжийн сан
-                </button>
-                <button onclick="openTopicView(5)" id="nav-topic-5" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap">
-                    Баг (Team)
+                    Эх сурвалж
                 </button>
                 <button onclick="openTopicView(6)" id="nav-topic-6" class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap">
                     Дүгнэлт
@@ -343,12 +334,34 @@
                         </p>
                     </div>
                     <div class="mt-6 pt-4 border-t border-slateBlue/35 flex items-center justify-between text-xs font-bold text-crimson">
-                        <span>Багтай танилцах</span>
+                        <span>Экосистем харах</span>
                         <i data-lucide="arrow-up-right" class="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
                     </div>
                 </button>
 
-                <!-- Card 7: Харьцуулалт ба Дүгнэлт (lg:col-span-2) -->
+                <!-- Card 5: Эх сурвалжийн сан (lg:col-span-2) -->
+                <button onclick="openTopicView(4)" class="bento-card lg:col-span-2 text-left rounded-3xl bg-[#F4FEFF] border border-slateBlue/40 hover:border-crimson p-6 flex flex-col justify-between shadow-sm cursor-pointer group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-11 h-11 rounded-2xl bg-crimson/15 text-crimson border border-crimson/30 flex items-center justify-center group-hover:bg-crimson group-hover:text-iceMist transition-colors">
+                                <i data-lucide="bookmark-check" class="w-5 h-5"></i>
+                            </span>
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-crimson/15 text-crimson">8 Албан ёсны линк</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-obsidian group-hover:text-crimson transition-colors mb-2">
+                            Эх сурвалжийн сан
+                        </h3>
+                        <p class="text-sm text-dusk leading-relaxed">
+                            WhiteHouse.gov, AI.gov, Tech.ed.gov, NSF.gov болон EDUCAUSE-ийн албан ёсны тайлан, холбоосууд.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slateBlue/35 flex items-center justify-between text-xs font-bold text-crimson">
+                        <span>Эх сурвалж шүүх</span>
+                        <i data-lucide="arrow-up-right" class="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                    </div>
+                </button>
+
+                <!-- Card 6: Харьцуулалт ба Дүгнэлт (lg:col-span-2) -->
                 <button onclick="openTopicView(6)" class="bento-card lg:col-span-2 text-left rounded-3xl bg-gradient-to-br from-obsidian/10 via-[#F4FEFF] to-slateBlue/25 border border-slateBlue/50 hover:border-crimson p-6 flex flex-col justify-between shadow-sm cursor-pointer group">
                     <div>
                         <div class="flex items-center justify-between mb-4">
@@ -428,36 +441,6 @@
         </section>
 
     </main>
-
-    <!-- Mobile Bottom Navigation Bar (visible on mobile & tablet < lg) -->
-    <nav aria-label="Гар утасны цэс" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#F2FEFF]/95 backdrop-blur-md border-t border-slateBlue/40 px-2 py-1.5 shadow-lg">
-        <div class="grid grid-cols-6 gap-1 max-w-lg mx-auto">
-            <button onclick="showLandingHub()" id="mnav-home" class="mnav-pill flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-bold text-obsidian transition-colors cursor-pointer">
-                <i data-lucide="layout-grid" class="w-4 h-4 mb-0.5"></i>
-                <span>Нүүр</span>
-            </button>
-            <button onclick="openTopicView(0)" id="mnav-topic-0" class="mnav-pill flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-semibold text-plum transition-colors cursor-pointer">
-                <i data-lucide="shield-check" class="w-4 h-4 mb-0.5"></i>
-                <span>Бодлого</span>
-            </button>
-            <button onclick="openTopicView(1)" id="mnav-topic-1" class="mnav-pill flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-semibold text-plum transition-colors cursor-pointer">
-                <i data-lucide="pie-chart" class="w-4 h-4 mb-0.5"></i>
-                <span>Төсөв</span>
-            </button>
-            <button onclick="openTopicView(2)" id="mnav-topic-2" class="mnav-pill flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-semibold text-plum transition-colors cursor-pointer">
-                <i data-lucide="graduation-cap" class="w-4 h-4 mb-0.5"></i>
-                <span>ASU</span>
-            </button>
-            <button onclick="openTopicView(4)" id="mnav-topic-4" class="mnav-pill flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-semibold text-plum transition-colors cursor-pointer">
-                <i data-lucide="bookmark-check" class="w-4 h-4 mb-0.5"></i>
-                <span>Линк</span>
-            </button>
-            <button onclick="openTopicView(6)" id="mnav-topic-6" class="mnav-pill flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-semibold text-plum transition-colors cursor-pointer">
-                <i data-lucide="lightbulb" class="w-4 h-4 mb-0.5"></i>
-                <span>Дүгнэлт</span>
-            </button>
-        </div>
-    </nav>
 
     <!-- Floating AI Q&A Assistant Button & Panel -->
     <div class="fixed bottom-20 lg:bottom-5 right-4 sm:right-5 z-40 flex flex-col items-end">
@@ -782,6 +765,49 @@
                 categoryLabel: "Төсөв",
                 desc: "Холбооны засгийн газрын AI R&D төсвийн зохицуулалт ба жилийн тайлангууд.",
                 url: "https://www.nitrd.gov"
+            }
+        ];
+
+        // ---------------------------------------------------------------------
+        // UNIVERSITY COMPARISON & KEY TAKEAWAYS DATA
+        // ---------------------------------------------------------------------
+        const universityComparison = [
+            {
+                school: "Arizona State University (ASU)",
+                tag: "Бүх нийтийн нэвтрүүлэлт",
+                approach: "OpenAI-тай түншилж ChatGPT Enterprise-ийг сургуулийн хэмжээнд нэвтрүүлсэн анхны их сургууль. 200+ дотоод AI төсөлтэй.",
+                focus: "Хувийн AI Tutor ба сургалтын хүртээмж"
+            },
+            {
+                school: "Stanford University (HAI)",
+                tag: "Хүн төвтэй AI судалгаа",
+                approach: "Stanford Institute for Human-Centered AI (HAI) төвөөр дамжуулан AI-ийн ёс зүй, бодлого ба суурь судалгаанд төвлөрдөг.",
+                focus: "AI Index тайлан ба бодлогын шинжилгээ"
+            },
+            {
+                school: "Massachusetts Institute of Tech (MIT)",
+                tag: "Технологи ба Инновац",
+                approach: "MIT Schwarzman College of Computing-ээр дамжуулан салбар дундын AI судалгаа, нээлттэй сургалтын хэрэгслүүдийг хөгжүүлдэг.",
+                focus: "AI ба компьютерийн шинжлэх ухааны интеграц"
+            }
+        ];
+
+        const keyTakeaways = [
+            {
+                title: "1. Хориглох биш, AI Literacy эзэмшүүлэх",
+                desc: "АНУ-ын их сургуулиудын 60%+ нь AI-г хориглохоос татгалзаж, хичээлийн хөтөлбөртөө (Syllabus) хариуцлагатай ашиглах дүрэм тусгасан."
+            },
+            {
+                title: "2. 'Humans in the Loop' суурь зарчим",
+                desc: "АНУ-ын Боловсролын яамны зөвлөмжөөр AI нь багшийг орлохгүй, харин багшийн шийдвэр гаргалт, сургалтыг дэмжих туслах хэрэгсэл байна."
+            },
+            {
+                title: "3. Өгөгдлийн нууцлал ба Enterprise орчин",
+                desc: "Оюутан, багш нарын оюуны өмч, хувийн мэдээллийг хамгаалахын тулд нийтийн үнэгүй хувилбар бус Enterprise лиценз ашиглах нь чухал."
+            },
+            {
+                title: "4. Судалгаа ба Төрийн-Хувийн түншлэл",
+                desc: "Холбооны засгийн газар (NSF) болон технологийн компаниудын хамтын хөрөнгө оруулалт нь их сургуулийн инновацыг хурдасгаж байна."
             }
         ];
 
