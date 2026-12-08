@@ -1403,25 +1403,48 @@
 
         // Smart local fallback engine so Q&A works reliably on Render/GitHub Pages without an external API key
         function getLocalResearchAnswer(question) {
-            const q = question.toLowerCase();
+            const q = question.toLowerCase().trim();
 
-            if (q.includes('asu') || q.includes('openai') || q.includes('chatgpt') || q.includes('сургууль') || q.includes('кейс') || q.includes('tutor')) {
+            // 1. Энгийн мэндчилгээ болон хэн бэ гэсэн асуултууд (Кирилл + Латин)
+            if (q.includes('bi hen') || q.includes('би хэн') || q.includes('hen be') || q.includes('хэн бэ')) {
+                return `Та бол энэхүү судалгааны вэбсайтаар зочилж буй судлаач/уншигч байна! 😊\n\nХарин би бол "АНУ-ын Дээд Боловсролын Салбар дахь AI: Бодлого, Төсөв, Стратеги" судалгааны AI туслах. Та надаас АНУ-ын AI бодлого, $3.1B төсөв, NSF хүрээлэнгүүд болон ASU кейсийн талаар хүссэн зүйлээ асуугаарай.`;
+            }
+
+            if (q === 'hi' || q === 'hello' || q.includes('sain bnu') || q.includes('sain baina') || q.includes('сайн уу') || q.includes('сайн байна')) {
+                return `Сайн байна уу! Танд юугаар туслах вэ? Та АНУ-ын AI төсөв, бодлого, ASU + OpenAI түншлэл эсвэл Stanford/MIT харьцуулалтын талаар асууж болно.`;
+            }
+
+            if (q.includes('chi hen') || q.includes('чи хэн') || q.includes('yu hiij') || q.includes('юу хийж')) {
+                return `Би энэ судалгааны вэбсайтын AI Q&A туслах байна. Миний үүрэг бол АНУ-ын дээд боловсрол дахь AI бодлого, санхүүжилт болон их сургуулиудын кейс судалгааны талаарх таны асуултад хурдан, оновчтой хариулах юм.`;
+            }
+
+            // 2. ASU & OpenAI (Кирилл + Латин)
+            if (q.includes('asu') || q.includes('openai') || q.includes('chatgpt') || q.includes('сургууль') || q.includes('surguuli') || q.includes('кейс') || q.includes('keis') || q.includes('tutor')) {
                 return `🎓 Arizona State University (ASU) + OpenAI Түншлэл:\n• 2024 оны 1-р сард ASU нь OpenAI-тай албан ёсоор түншилж, ChatGPT Enterprise-ийг их сургуулийн хэмжээнд нэвтрүүлсэн АНУ-ын АНХНЫ их сургууль болсон.\n• "AI Innovation Challenge" санаачилгын хүрээнд багш, оюутнуудын 200 гаруй AI төслийг санхүүжүүлэн хэрэгжүүлж байна.\n• Гол хэрэглээ: Хувийн AI туслах багш (AI Tutor), академик бичгийн чадвар хөгжүүлэх хэрэгсэл болон оюутны өгөгдлийг хамгаалсан Enterprise орчин.`;
             }
 
-            if (q.includes('төсөв') || q.includes('мөнгө') || q.includes('санхүү') || q.includes('3.1') || q.includes('500') || q.includes('nsf') || q.includes('хэд')) {
+            // 3. Төсөв & Санхүүжилт (Кирилл + Латин)
+            if (q.includes('төсөв') || q.includes('tusuv') || q.includes('tosov') || q.includes('мөнгө') || q.includes('mongo') || q.includes('санхүү') || q.includes('sanhuu') || q.includes('3.1') || q.includes('500') || q.includes('nsf') || q.includes('хэд')) {
                 return `💰 АНУ-ын AI Судалгаа ба Боловсролын Төсөв:\n• Холбооны иргэний AI R&D нийт төсөв: Жилд ~$3.1 тэрбум ам.доллар (NITRD тайлангаар).\n• NSF AI Institutes: Үндэсний Шинжлэх Ухааны Сангаас 25 үндэсний хүрээлэнг тус бүр $20 саяар буюу нийт $500 сая ам.доллараар санхүүжүүлсэн.\n• Боловсролын AI шууд санхүүжилт: Боловсрол, сургалтад төвлөрсөн 4 үндсэн NSF хүрээлэнд ~$80 сая ам.доллар зарцуулж байна.`;
             }
 
-            if (q.includes('14110') || q.includes('13859') || q.includes('зарлиг') || q.includes('ерөнхийлөгч') || q.includes('бодлого') || q.includes('стратеги') || q.includes('яам') || q.includes('humans')) {
+            // 4. Бодлого & Зарлигууд (Кирилл + Латин)
+            if (q.includes('14110') || q.includes('13859') || q.includes('зарлиг') || q.includes('zarlig') || q.includes('ерөнхийлөгч') || q.includes('бодлого') || q.includes('bodlogo') || q.includes('стратеги') || q.includes('яам') || q.includes('humans')) {
                 return `📜 АНУ-ын AI Бодлого ба Зарлигууд:\n• Executive Order 13859 (2019): "American AI Initiative" зарлигаар анхны үндэсний AI стратегийг баталсан.\n• Executive Order 14110 (2023.10): Ерөнхийлөгч Жо Байдены баталсан "Safe, Secure, and Trustworthy AI" зарлигт боловсролын салбарт AI-г аюулгүй ашиглах, багш нарыг дэмжих заалтууд багтсан.\n• Боловсролын Яам (2023.05): "Humans in the Loop" буюу AI нь багшийг орлохгүй, харин туслах хэрэгсэл байна гэсэн суурь зарчим баримталдаг.\n• Их сургуулиуд: EDUCAUSE судалгаагаар их сургуулиудын 60%+ нь хичээлийн хөтөлбөртөө (Syllabus) AI журамтай болсон.`;
             }
 
-            if (q.includes('оролцогч') || q.includes('stakeholder') || q.includes('хэн')) {
+            // 5. Харьцуулалт & Дүгнэлт (Stanford, MIT)
+            if (q.includes('stanford') || q.includes('mit') || q.includes('харьцуулалт') || q.includes('дүгнэлт') || q.includes('dugnelt')) {
+                return `🏛️ Их Сургуулиудын Харьцуулалт:\n• ASU: OpenAI-тай түншилж бүх нийтэд ChatGPT Enterprise нэвтрүүлсэн (200+ төсөл).\n• Stanford (HAI): Хүн төвтэй AI судалгаа, ёс зүй ба жил бүрийн AI Index тайланд төвлөрдөг.\n• MIT (Schwarzman College): Салбар дундын компьютерийн шинжлэх ухаан, нээлттэй AI сургалтын хэрэгсэл хөгжүүлдэг.`;
+            }
+
+            // 6. Оролцогч талууд
+            if (q.includes('оролцогч') || q.includes('oroltsogch') || q.includes('stakeholder')) {
                 return `🤝 Гол Оролцогч Талууд (Stakeholders):\n1. Бодлого боловсруулагчид: White House OSTP, U.S. Department of Education.\n2. Санхүүжүүлэгчид: National Science Foundation (NSF), IES.\n3. Их дээд сургуулиуд: Arizona State University (ASU) болон бусад R1 сургуулиуд.\n4. Технологийн компаниуд: OpenAI, Microsoft, Google, Khan Academy (Khanmigo).`;
             }
 
-            return `📌 Товч мэдээлэл:\n• Үндэсний бодлого: Executive Order 14110 (2023) болон Боловсролын яамны "Humans in the Loop" зарчим.\n• Төсөв: Холбооны AI R&D жилд ~$3.1B, NSF AI хүрээлэнгүүд $500M (Боловсролд ~$80M).\n• Кейс сургууль: Arizona State University (ASU) нь OpenAI-тай түншилж 200+ AI төсөл хэрэгжүүлж байна.\n\nТа "Төсөв хэд вэ?", "ASU + OpenAI?" эсвэл "EO 14110 гэж юу вэ?" гэж илүү нарийвчлан асуугаарай!`;
+            // 7. Танигдаагүй асуултад илүү ээлтэй чиглүүлэг өгөх
+            return `Би зөвхөн энэ судалгааны сэдвийн хүрээнд хариулахаар тохируулагдсан тул "${question}" гэдэгт шууд хариулт олдсонгүй. 🤔\n\nТа доорх сэдвүүдээс асуугаад үзээрэй:\n• "Төсөв хэд вэ?" ($3.1B ба NSF $500M)\n• "ASU + OpenAI?" (ChatGPT Enterprise кейс)\n• "EO 14110 гэж юу вэ?" (Үндэсний AI бодлого)\n• "Stanford ба MIT ялгаа?" (Их сургуулиудын харьцуулалт)`;
         }
 
         async function fetchGeminiAnswerWithRetry(userQuestion) {
